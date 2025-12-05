@@ -1,0 +1,185 @@
+---
+alwaysApply: true
+---
+
+# Cursor Rules – Design System & i18n Standards
+
+## Purpose
+
+Enforce a consistent design system and internationalization by:
+
+- Using ONLY theme tokens (shadcn/Tailwind CSS variables) for colors.
+- Preferring existing shadcn-style UI components in `src/components/ui` over raw HTML/Radix.
+- Using translation files for ALL user-facing text instead of hardcoded strings.
+- Using next-intl navigation components and hooks for routing.
+- Maintaining accessibility and code quality standards.
+
+## Color & Styling Rules
+
+- DO NOT hardcode colors (no hex, rgb/rgba, hsl/oklch literals) in JSX, CSS, or inline styles.
+- Use Tailwind classes that map to theme tokens defined in `globals.css`:
+  - bg/background: `bg-background`, `bg-card`, `bg-popover`, `bg-accent`, `bg-secondary`, etc.
+  - text/foreground: `text-foreground`, `text-primary-foreground`, `text-muted-foreground`, etc.
+  - border/ring: `border-border`, `ring-ring`.
+  - semantic: `text-primary`, `bg-primary`, `text-secondary`, `bg-secondary`, `bg-destructive`, etc.
+- Allowed modifiers: standard Tailwind variants (hover:, focus:, active:, disabled:, aria-_, data-_) and opacity (e.g., `bg-primary/90`).
+- NO inline style color usage: `style={{ color: ... }}` is prohibited unless driven by a token and no Tailwind alternative exists.
+- NO custom CSS color declarations unless referencing tokens via `var(--*)` and only in shared styles.
+
+Examples
+
+- Allowed: `<div className="bg-background text-foreground border-border" />`
+- Allowed: `<Button className="bg-primary text-primary-foreground hover:bg-primary/90" />`
+- Disallowed: `<div className="text-[#0ea5e9]" />`, `<div style={{ color: '#fff' }} />`, `color: oklch(0.5 0.1 30);`
+
+## Component Usage Rules
+
+- Prefer components from `src/components/ui` (e.g., `button`, `input`, `dialog`, `select`, `table`, `tabs`, `alert`, `card`, etc.).
+- DO NOT use raw Radix primitives directly in feature code; wrap or extend via our UI components.
+- Build new UI by composing existing components; if something is missing, add a new component in `src/components/ui` following established patterns (cva for variants, Tailwind tokens, a11y).
+- Forms: use `form`, `field`, `input`, `select`, `checkbox`, `radio-group`, and integrate with `react-hook-form` and `@hookform/resolvers`/`zod` when validation is needed.
+- Icons: use `lucide-react`.
+
+## Internationalization (i18n) Rules
+
+- NEVER use hardcoded text strings in components or pages.
+- ALL user-facing text MUST be defined in translation files:
+  - `messages/en.json` for English
+  - `messages/de.json` for German
+- Use `getTranslations()` for server components and `useTranslations()` for client components.
+- For navigation, ALWAYS use components and hooks from `@/i18n/navigation`:
+  - Use `Link` instead of Next.js `Link`
+  - Use `useRouter`, `usePathname` from `@/i18n/navigation`
+  - Use `redirect` from `@/i18n/navigation` for server-side redirects
+- Add new translation keys to BOTH `en.json` and `de.json` files.
+- Use descriptive, hierarchical keys (e.g., `"auth.login.title"`, `"dashboard.stats.total"`).
+
+Examples
+
+- Allowed: `const t = await getTranslations(); return <h1>{t("welcome")}</h1>;`
+- Allowed: `import { Link } from "@/i18n/navigation"; <Link href="/about">About</Link>`
+- Disallowed: `<h1>Welcome</h1>`, `import Link from "next/link"`, hardcoded strings
+
+## Tailwind Usage
+
+- Use utility classes mapped to tokens; avoid arbitrary color values and custom CSS.
+- Keep class lists readable; group related utilities and use `cn` helper where applicable.
+- Support dark mode automatically via tokens; DO NOT branch on colors manually.
+
+## Accessibility
+
+- All interactive elements must be keyboard accessible and have discernible names.
+- Pair `onClick` with keyboard handlers, or use semantic elements (`button`, `a`) from our UI library.
+- Follow Radix/shadcn a11y defaults; do not remove focus outlines.
+
+## TypeScript & Code Quality
+
+- TypeScript strict must pass. No `any`.
+- Use early returns and small, focused components.
+- Run `yarn lint` (Ultracite check) and `yarn typecheck` before committing.
+
+## When You Must Extend Styles
+
+- Extend a UI component variant via `class-variance-authority` rather than duplicating styles.
+- If a new semantic color is required, add a token in `globals.css` and expose it via Tailwind theme variables—do not introduce ad-hoc colors.
+
+## PR Review Checklist
+
+- [ ] No hardcoded colors; all styles use tokens.
+- [ ] UI built using `src/components/ui` components.
+- [ ] No hardcoded text strings; all text uses translation keys.
+- [ ] Navigation uses `@/i18n/navigation` components and hooks.
+- [ ] Translation keys added to both `en.json` and `de.json`.
+- [ ] A11y verified (focus, labels, keyboard, roles).
+- [ ] Lint/format passes; no unused code.
+
+# Cursor Rules – Design System & i18n Standards
+
+## Purpose
+
+Enforce a consistent design system and internationalization by:
+
+- Using ONLY theme tokens (shadcn/Tailwind CSS variables) for colors.
+- Preferring existing shadcn-style UI components in `src/components/ui` over raw HTML/Radix.
+- Using translation files for ALL user-facing text instead of hardcoded strings.
+- Using next-intl navigation components and hooks for routing.
+- Maintaining accessibility and code quality standards.
+
+## Color & Styling Rules
+
+- DO NOT hardcode colors (no hex, rgb/rgba, hsl/oklch literals) in JSX, CSS, or inline styles.
+- Use Tailwind classes that map to theme tokens defined in `globals.css`:
+  - bg/background: `bg-background`, `bg-card`, `bg-popover`, `bg-accent`, `bg-secondary`, etc.
+  - text/foreground: `text-foreground`, `text-primary-foreground`, `text-muted-foreground`, etc.
+  - border/ring: `border-border`, `ring-ring`.
+  - semantic: `text-primary`, `bg-primary`, `text-secondary`, `bg-secondary`, `bg-destructive`, etc.
+- Allowed modifiers: standard Tailwind variants (hover:, focus:, active:, disabled:, aria-_, data-_) and opacity (e.g., `bg-primary/90`).
+- NO inline style color usage: `style={{ color: ... }}` is prohibited unless driven by a token and no Tailwind alternative exists.
+- NO custom CSS color declarations unless referencing tokens via `var(--*)` and only in shared styles.
+
+Examples
+
+- Allowed: `<div className="bg-background text-foreground border-border" />`
+- Allowed: `<Button className="bg-primary text-primary-foreground hover:bg-primary/90" />`
+- Disallowed: `<div className="text-[#0ea5e9]" />`, `<div style={{ color: '#fff' }} />`, `color: oklch(0.5 0.1 30);`
+
+## Component Usage Rules
+
+- Prefer components from `src/components/ui` (e.g., `button`, `input`, `dialog`, `select`, `table`, `tabs`, `alert`, `card`, etc.).
+- DO NOT use raw Radix primitives directly in feature code; wrap or extend via our UI components.
+- Build new UI by composing existing components; if something is missing, add a new component in `src/components/ui` following established patterns (cva for variants, Tailwind tokens, a11y).
+- Forms: use `form`, `field`, `input`, `select`, `checkbox`, `radio-group`, and integrate with `react-hook-form` and `@hookform/resolvers`/`zod` when validation is needed.
+- Icons: use `lucide-react`.
+
+## Internationalization (i18n) Rules
+
+- NEVER use hardcoded text strings in components or pages.
+- ALL user-facing text MUST be defined in translation files:
+  - `messages/en.json` for English
+  - `messages/de.json` for German
+- Use `getTranslations()` for server components and `useTranslations()` for client components.
+- For navigation, ALWAYS use components and hooks from `@/i18n/navigation`:
+  - Use `Link` instead of Next.js `Link`
+  - Use `useRouter`, `usePathname` from `@/i18n/navigation`
+  - Use `redirect` from `@/i18n/navigation` for server-side redirects
+- Add new translation keys to BOTH `en.json` and `de.json` files.
+- Use descriptive, hierarchical keys (e.g., `"auth.login.title"`, `"dashboard.stats.total"`).
+
+Examples
+
+- Allowed: `const t = await getTranslations(); return <h1>{t("welcome")}</h1>;`
+- Allowed: `import { Link } from "@/i18n/navigation"; <Link href="/about">About</Link>`
+- Disallowed: `<h1>Welcome</h1>`, `import Link from "next/link"`, hardcoded strings
+
+## Tailwind Usage
+
+- Use utility classes mapped to tokens; avoid arbitrary color values and custom CSS.
+- Keep class lists readable; group related utilities and use `cn` helper where applicable.
+- Support dark mode automatically via tokens; DO NOT branch on colors manually.
+
+## Accessibility
+
+- All interactive elements must be keyboard accessible and have discernible names.
+- Pair `onClick` with keyboard handlers, or use semantic elements (`button`, `a`) from our UI library.
+- Follow Radix/shadcn a11y defaults; do not remove focus outlines.
+
+## TypeScript & Code Quality
+
+- TypeScript strict must pass. No `any`.
+- Use early returns and small, focused components.
+- Run `yarn lint` (Ultracite check) and `yarn format` before committing.
+
+## When You Must Extend Styles
+
+- Extend a UI component variant via `class-variance-authority` rather than duplicating styles.
+- If a new semantic color is required, add a token in `globals.css` and expose it via Tailwind theme variables—do not introduce ad-hoc colors.
+
+## PR Review Checklist
+
+- [ ] No hardcoded colors; all styles use tokens.
+- [ ] UI built using `src/components/ui` components.
+- [ ] No hardcoded text strings; all text uses translation keys.
+- [ ] Navigation uses `@/i18n/navigation` components and hooks.
+- [ ] Translation keys added to both `en.json` and `de.json`.
+- [ ] A11y verified (focus, labels, keyboard, roles).
+- [ ] Lint/format passes; no unused code.
